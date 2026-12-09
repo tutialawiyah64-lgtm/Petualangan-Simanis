@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Mimi dan Momo: Sahabat Penjaga Kebersihan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito for playful, readable children's book typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for cheerful background melody & sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 50%, #f1f8e9 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Smooth page transition animation */
+        .page-enter {
+            animation: pageFlip 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes pageFlip {
+            0% {
+                opacity: 0;
+                transform: translateY(15px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        /* Floating gentle animation for characters/elements */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        .book-shadow {
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.18), 0 0 0 6px rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-2 sm:p-4 md:p-6 text-slate-800 select-none">
+
+    <!-- Top Control Bar -->
+    <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-4 py-3 rounded-3xl shadow-md mb-4 border border-white">
+        <div class="flex items-center gap-2">
+            <button onclick="goToPage(0)" class="flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3 py-2 rounded-2xl transition active:scale-95 text-sm sm:text-base" title="Kembali ke Sampul">
+                <span>🏠</span>
+                <span class="hidden sm:inline">Sampul</span>
+            </button>
+            <div class="bg-sky-100 text-sky-800 font-extrabold px-3.5 py-1.5 rounded-2xl text-sm sm:text-base" id="pageIndicator">
+                Sampul
+            </div>
+        </div>
+
+        <!-- Audio & Music Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Narration Play/Pause -->
+            <button id="btnPlayNarration" onclick="toggleNarration()" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-2 rounded-2xl shadow-sm transition active:scale-95 text-sm sm:text-base">
+                <span id="narrationIcon">🔊</span>
+                <span id="narrationLabel">Baca Cerita</span>
+            </button>
+            <!-- Replay Narration -->
+            <button id="btnReplayNarration" onclick="replayNarration()" class="bg-teal-100 hover:bg-teal-200 text-teal-800 font-bold p-2.5 rounded-2xl transition active:scale-95" title="Ulangi Suara">
+                🔄
+            </button>
+            <!-- Background Music Toggle -->
+            <button id="btnMusic" onclick="toggleMusic()" class="flex items-center gap-1 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-3 py-2 rounded-2xl transition active:scale-95 text-sm sm:text-base" title="Musik Latar">
+                <span id="musicIcon">🔇</span>
+                <span class="hidden md:inline" id="musicLabel">Musik</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Storybook Container -->
+    <main id="bookContainer" class="w-full max-w-4xl bg-white rounded-[2rem] book-shadow overflow-hidden flex flex-col transition-all duration-300 my-auto">
+        <!-- Dynamic Content Rendered Here -->
+        <div id="pageContent" class="p-4 sm:p-6 md:p-8 flex flex-col items-center"></div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="w-full max-w-4xl flex items-center justify-between gap-4 mt-4 px-2">
+        <button id="btnPrev" onclick="prevPage()" class="flex items-center gap-2 bg-white hover:bg-sky-50 disabled:opacity-40 disabled:pointer-events-none text-sky-700 font-extrabold px-5 py-3 rounded-3xl shadow-md border-2 border-sky-100 transition active:scale-95 text-base sm:text-lg">
+            <span>⬅️</span>
+            <span>Sebelumnya</span>
+        </button>
+
+        <!-- Progress Dots -->
+        <div id="progressDots" class="hidden md:flex items-center gap-1.5"></div>
+
+        <button id="btnNext" onclick="nextPage()" class="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold px-6 py-3 rounded-3xl shadow-md transition active:scale-95 text-base sm:text-lg">
+            <span id="nextBtnText">Mulai Baca</span>
+            <span>➡️</span>
+        </button>
+    </footer>
+
+    <!-- Custom Notification Toast (Replaces alert) -->
+    <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Pesan notifikasi
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CONSISTENT SVG CHARACTERS & SCENE ENGINE
+        // ==========================================
+
+        /**
+         * Generates consistent Mimi SVG (White cute cat, big round blue eyes, pink ribbon on neck)
+         * @param {Object} opts - { x, y, scale, expression: 'happy'|'sad'|'talking'|'excited', item: 'none'|'broom'|'bag' }
+         */
+        function drawMimi(opts = {}) {
+            const { x = 180, y = 210, scale = 1, expression = 'happy', item = 'none', flip = false } = opts;
+            const transform = `translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`;
+
+            // Eye expression variations
+            let eyes = `
+                <!-- Big Round Blue Eyes -->
+                <circle cx="-18" cy="-12" r="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <circle cx="18" cy="-12" r="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <circle cx="-18" cy="-12" r="7" fill="#0284c7"/>
+                <circle cx="18" cy="-12" r="7" fill="#0284c7"/>
+                <circle cx="-20" cy="-14" r="2.8" fill="#ffffff"/>
+                <circle cx="16" cy="-14" r="2.8" fill="#ffffff"/>
+            `;
+
+            let mouth = `<path d="M -6 4 Q 0 10 6 4" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>`;
+            let eyebrows = ``;
+
+            if (expression === 'sad') {
+                eyebrows = `
+                    <path d="M -26 -24 L -12 -20" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M 26 -24 L 12 -20" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                `;
+                mouth = `<path d="M -6 8 Q 0 2 6 8" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>`;
+            } else if (expression === 'talking') {
+                mouth = `<ellipse cx="0" cy="6" rx="5" ry="6" fill="#f43f5e" stroke="#475569" stroke-width="2"/>`;
+            } else if (expression === 'excited') {
+                mouth = `<path d="M -8 3 Q 0 14 8 3 Z" fill="#f43f5e" stroke="#475569" stroke-width="2"/>`;
+            }
+
+            let extraItem = '';
+            if (item === 'broom') {
+                extraItem = `
+                    <g transform="translate(36, 15) rotate(18)">
+                        <rect x="-3" y="-45" width="6" height="85" rx="3" fill="#d97706"/>
+                        <path d="M -14 38 L 14 38 L 18 62 L -18 62 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                        <line x1="-8" y1="42" x2="-10" y2="62" stroke="#ca8a04" stroke-width="1.5"/>
+                        <line x1="0" y1="42" x2="0" y2="62" stroke="#ca8a04" stroke-width="1.5"/>
+                        <line x1="8" y1="42" x2="10" y2="62" stroke="#ca8a04" stroke-width="1.5"/>
+                    </g>
+                `;
+            }
+
+            return `
+            <g transform="${transform}" class="animate-float">
+                <!-- Tail -->
+                <path d="M -25 58 Q -55 45 -48 20 Q -43 10 -36 20 Q -40 38 -20 48" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Body (White Fur) -->
+                <ellipse cx="0" cy="42" rx="28" ry="34" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Paws -->
+                <ellipse cx="-14" cy="72" rx="10" ry="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <ellipse cx="14" cy="72" rx="10" ry="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Arms -->
+                <ellipse cx="-27" cy="36" rx="8" ry="14" transform="rotate(20 -27 36)" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <ellipse cx="27" cy="36" rx="8" ry="14" transform="rotate(-20 27 36)" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Pink Ribbon on Neck (Consistent Accessory) -->
+                <path d="M -18 14 L 18 14 L 14 21 L -14 21 Z" fill="#f472b6"/>
+                <polygon points="0,17 -14,10 -14,25" fill="#ec4899" stroke="#db2777" stroke-width="1.5"/>
+                <polygon points="0,17 14,10 14,25" fill="#ec4899" stroke="#db2777" stroke-width="1.5"/>
+                <circle cx="0" cy="17" r="4.5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+                <!-- Ears -->
+                <polygon points="-34,-22 -24,-52 -8,-34" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="-30,-25 -23,-45 -12,-33" fill="#fbcfe8"/>
+                <polygon points="34,-22 24,-52 8,-34" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="30,-25 23,-45 12,-33" fill="#fbcfe8"/>
+                <!-- Head (3D soft shading) -->
+                <ellipse cx="0" cy="-12" rx="38" ry="31" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="-24" cy="-2" rx="6" ry="3.5" fill="#fbcfe8" opacity="0.8"/>
+                <ellipse cx="24" cy="-2" rx="6" ry="3.5" fill="#fbcfe8" opacity="0.8"/>
+                ${eyebrows}
+                ${eyes}
+                <!-- Cute Pink Nose -->
+                <polygon points="-4,-2 4,-2 0,3" fill="#f472b6"/>
+                ${mouth}
+                <!-- Whiskers -->
+                <line x1="-32" y1="-4" x2="-44" y2="-7" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="-32" y1="2" x2="-44" y2="3" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="32" y1="-4" x2="44" y2="-7" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="32" y1="2" x2="44" y2="3" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                ${extraItem}
+            </g>`;
+        }
+
+        /**
+         * Generates consistent Momo SVG (Black cute cat, big round yellow eyes, blue scarf on neck)
+         * @param {Object} opts - { x, y, scale, expression: 'happy'|'careless'|'guilty'|'excited', item: 'none'|'trash'|'bag'|'bottle' }
+         */
+        function drawMomo(opts = {}) {
+            const { x = 360, y = 210, scale = 1, expression = 'happy', item = 'none', flip = false } = opts;
+            const transform = `translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`;
+
+            let eyes = `
+                <!-- Big Round Yellow Eyes -->
+                <circle cx="-18" cy="-12" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+                <circle cx="18" cy="-12" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+                <circle cx="-18" cy="-12" r="6" fill="#1e293b"/>
+                <circle cx="18" cy="-12" r="6" fill="#1e293b"/>
+                <circle cx="-20" cy="-14" r="2.8" fill="#ffffff"/>
+                <circle cx="16" cy="-14" r="2.8" fill="#ffffff"/>
+            `;
+
+            let mouth = `<path d="M -6 4 Q 0 10 6 4" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>`;
+            let eyebrows = ``;
+
+            if (expression === 'guilty') {
+                eyebrows = `
+                    <path d="M -26 -24 L -12 -19" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M 26 -24 L 12 -19" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                `;
+                mouth = `<path d="M -6 9 Q 0 3 6 9" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>`;
+            } else if (expression === 'careless') {
+                mouth = `<path d="M -8 3 Q 0 13 8 3 Z" fill="#fb7185"/>`;
+            } else if (expression === 'excited') {
+                mouth = `<path d="M -8 3 Q 0 14 8 3 Z" fill="#fb7185"/>`;
+            }
+
+            let extraItem = '';
+            if (item === 'bag') {
+                extraItem = `
+                    <g transform="translate(-36, 40)">
+                        <path d="M -12 0 L 12 0 L 18 28 Q 0 34 -18 28 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                        <path d="M -6 -6 L 6 -6 L 4 0 L -4 0 Z" fill="#38bdf8"/>
+                    </g>
+                `;
+            } else if (item === 'bottle') {
+                extraItem = `
+                    <g transform="translate(-38, 22) rotate(-25)">
+                        <rect x="-6" y="-12" width="12" height="26" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                        <rect x="-3" y="-17" width="6" height="5" fill="#0284c7"/>
+                    </g>
+                `;
+            }
+
+            return `
+            <g transform="${transform}" class="animate-float" style="animation-delay: 0.6s;">
+                <!-- Tail -->
+                <path d="M 25 58 Q 55 45 48 20 Q 43 10 36 20 Q 40 38 20 48" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- Body (Black Fur) -->
+                <ellipse cx="0" cy="42" rx="28" ry="34" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- Belly subtle highlight -->
+                <ellipse cx="0" cy="45" rx="16" ry="20" fill="#334155"/>
+                <!-- Paws -->
+                <ellipse cx="-14" cy="72" rx="10" ry="7" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="14" cy="72" rx="10" ry="7" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <!-- Arms -->
+                <ellipse cx="-27" cy="36" rx="8" ry="14" transform="rotate(20 -27 36)" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="27" cy="36" rx="8" ry="14" transform="rotate(-20 27 36)" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <!-- Blue Scarf on Neck (Consistent Accessory) -->
+                <path d="M -22 12 Q 0 22 22 12 L 20 23 Q 0 32 -20 23 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                <path d="M 8 20 L 18 42 L 6 44 L 2 24 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+                <!-- Ears -->
+                <polygon points="-34,-22 -24,-52 -8,-34" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="-30,-25 -23,-45 -12,-33" fill="#64748b"/>
+                <polygon points="34,-22 24,-52 8,-34" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="30,-25 23,-45 12,-33" fill="#64748b"/>
+                <!-- Head -->
+                <ellipse cx="0" cy="-12" rx="38" ry="31" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                ${eyebrows}
+                ${eyes}
+                <!-- Cute Pink Nose -->
+                <polygon points="-4,-2 4,-2 0,3" fill="#fb7185"/>
+                ${mouth}
+                <!-- Whiskers -->
+                <line x1="-32" y1="-4" x2="-44" y2="-7" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="-32" y1="2" x2="-44" y2="3" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="32" y1="-4" x2="44" y2="-7" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="32" y1="2" x2="44" y2="3" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                ${extraItem}
+            </g>`;
+        }
+
+        /**
+         * Base Park Landscape SVG
+         */
+        function drawParkBackground(isDirty = false) {
+            const skyGrad = isDirty
+                ? `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#f1f5f9"/></linearGradient>`
+                : `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient>`;
+
+            const grassColor = isDirty ? "#a3a380" : "#86efac";
+            const hillColor = isDirty ? "#848464" : "#4ade80";
+
+            const flowers = isDirty ? '' : `
+                <g transform="translate(75, 275)"><circle cx="0" cy="0" r="6" fill="#f43f5e"/><circle cx="0" cy="0" r="2.5" fill="#facc15"/></g>
+                <g transform="translate(115, 290)"><circle cx="0" cy="0" r="6" fill="#a855f7"/><circle cx="0" cy="0" r="2.5" fill="#facc15"/></g>
+                <g transform="translate(465, 280)"><circle cx="0" cy="0" r="6" fill="#f97316"/><circle cx="0" cy="0" r="2.5" fill="#ffffff"/></g>
+                <g transform="translate(505, 265)"><circle cx="0" cy="0" r="6" fill="#ec4899"/><circle cx="0" cy="0" r="2.5" fill="#facc15"/></g>
+            `;
+
+            const sunOrCloud = isDirty ? `
+                <g fill="#94a3b8" opacity="0.8">
+                    <circle cx="110" cy="55" r="22"/><circle cx="135" cy="50" r="26"/><circle cx="160" cy="55" r="20"/>
+                    <circle cx="420" cy="65" r="20"/><circle cx="445" cy="60" r="24"/><circle cx="470" cy="65" r="18"/>
+                </g>
+            ` : `
+                <circle cx="490" cy="55" r="28" fill="#fde047"/>
+                <circle cx="490" cy="55" r="36" fill="#fef08a" opacity="0.4"/>
+                <g fill="#ffffff" opacity="0.9">
+                    <circle cx="100" cy="55" r="18"/><circle cx="122" cy="50" r="22"/><circle cx="144" cy="55" r="16"/>
+                </g>
+            `;
+
+            return `
+                <defs>${skyGrad}</defs>
+                <rect width="560" height="320" rx="20" fill="url(#sky)"/>
+                ${sunOrCloud}
+                <!-- Distant Hills -->
+                <path d="M 0 210 Q 150 150 320 205 Q 450 165 560 200 L 560 320 L 0 320 Z" fill="${hillColor}"/>
+                <!-- Foreground Lawn -->
+                <path d="M 0 235 Q 280 215 560 235 L 560 320 L 0 320 Z" fill="${grassColor}"/>
+                <!-- Lush Tree Left -->
+                <rect x="35" y="130" width="18" height="95" rx="6" fill="#92400e"/>
+                <circle cx="44" cy="115" r="38" fill="${isDirty ? '#657353' : '#22c55e'}"/>
+                <circle cx="22" cy="130" r="28" fill="${isDirty ? '#576347' : '#16a34a'}"/>
+                <circle cx="68" cy="128" r="28" fill="${isDirty ? '#72825e' : '#4ade80'}"/>
+                <!-- Lush Tree Right -->
+                <rect x="505" y="135" width="16" height="90" rx="6" fill="#92400e"/>
+                <circle cx="513" cy="120" r="35" fill="${isDirty ? '#657353' : '#22c55e'}"/>
+                <circle cx="492" cy="132" r="25" fill="${isDirty ? '#576347' : '#16a34a'}"/>
+                ${flowers}
+            `;
+        }
+
+        function drawTrashItems() {
+            return `
+                <!-- Scattered wrappers, paper, banana peel, bottles -->
+                <g transform="translate(150, 275) rotate(15)">
+                    <rect x="-14" y="-8" width="28" height="16" rx="3" fill="#ef4444"/>
+                    <line x1="-8" y1="-8" x2="-8" y2="8" stroke="#facc15" stroke-width="3"/>
+                </g>
+                <g transform="translate(265, 290) rotate(-20)">
+                    <ellipse cx="0" cy="0" rx="15" ry="9" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                    <rect x="13" y="-3" width="5" height="6" fill="#0284c7"/>
+                </g>
+                <g transform="translate(335, 272)">
+                    <path d="M -12 5 Q 0 -12 12 5 Q 4 0 -4 5 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                </g>
+                <g transform="translate(410, 285)">
+                    <polygon points="-10,-6 4,-12 12,-2 6,10 -8,8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+                </g>
+                <g transform="translate(215, 260) rotate(35)">
+                    <rect x="-12" y="-6" width="24" height="12" rx="2" fill="#a855f7"/>
+                </g>
+                <!-- Flies buzzing -->
+                <circle cx="270" cy="255" r="2.5" fill="#1e293b"/>
+                <circle cx="340" cy="245" r="2.5" fill="#1e293b"/>
+                <circle cx="160" cy="250" r="2.5" fill="#1e293b"/>
+            `;
+        }
+
+        function drawSortingBins() {
+            return `
+                <!-- Green Bin: Organik -->
+                <g transform="translate(135, 225)">
+                    <rect x="-24" y="0" width="48" height="62" rx="8" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                    <rect x="-28" y="-8" width="56" height="10" rx="4" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+                    <text x="0" y="34" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">ORGANIK</text>
+                    <text x="0" y="48" text-anchor="middle" fill="#dcfce7" font-size="12">🍌🍂</text>
+                </g>
+                <!-- Yellow Bin: Anorganik -->
+                <g transform="translate(215, 225)">
+                    <rect x="-24" y="0" width="48" height="62" rx="8" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+                    <rect x="-28" y="-8" width="56" height="10" rx="4" fill="#ca8a04" stroke="#a16207" stroke-width="2"/>
+                    <text x="0" y="34" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">ANORGANIK</text>
+                    <text x="0" y="48" text-anchor="middle" fill="#fef9c3" font-size="12">🧴🥤</text>
+                </g>
+                <!-- Blue Bin: Kertas -->
+                <g transform="translate(295, 225)">
+                    <rect x="-24" y="0" width="48" height="62" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+                    <rect x="-28" y="-8" width="56" height="10" rx="4" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+                    <text x="0" y="34" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">KERTAS</text>
+                    <text x="0" y="48" text-anchor="middle" fill="#dbeafe" font-size="12">📄📦</text>
+                </g>
+            `;
+        }
+
+        // ==========================================
+        // 2. STORY DATA (10 PAGES + QUIZ + CLOSING)
+        // ==========================================
+        const storyPages = [
+            {
+                type: 'cover',
+                title: 'Petualangan Mimi dan Momo: Sahabat Penjaga Kebersihan',
+                subtitle: 'Buku Cerita Digital Pendidikan Karakter Siswa Sekolah Dasar',
+                developer: 'Tuti Alawiyah, S.Pd.',
+                school: 'SDN 1 Bulok',
+                narration: 'Selamat datang di buku cerita digital: Petualangan Mimi dan Momo, Sahabat Penjaga Kebersihan. Karya Tuti Alawiyah, S.Pd., SDN 1 Bulok.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-inner border-4 border-amber-200">
+                        ${drawParkBackground(false)}
+                        ${drawMimi({ x: 205, y: 205, scale: 1.05, expression: 'excited' })}
+                        ${drawMomo({ x: 355, y: 205, scale: 1.05, expression: 'happy' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 1,
+                title: '1. Taman Bermain Sahabat',
+                text: 'Selamat datang di petualangan Mimi dan Momo! Di sebuah desa yang indah, dua sahabat ini selalu bermain bersama setiap hari. Mimi adalah kucing putih yang rajin dan rapi, sedangkan Momo adalah kucing hitam yang aktif dan ceria. Hari ini, mereka berkumpul di taman.',
+                narration: 'Halaman satu. Taman Bermain Sahabat. Selamat datang di petualangan Mimi dan Momo! Di sebuah desa yang indah, dua sahabat ini selalu bermain bersama setiap hari. Mimi adalah kucing putih yang rajin dan rapi, sedangkan Momo adalah kucing hitam yang aktif dan ceria. Hari ini, mereka berkumpul di taman.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-sky-100">
+                        ${drawParkBackground(false)}
+                        ${drawMimi({ x: 210, y: 210, scale: 1, expression: 'happy' })}
+                        ${drawMomo({ x: 350, y: 210, scale: 1, expression: 'happy' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 2,
+                title: '2. Lingkungan yang Indah',
+                text: 'Desa tempat tinggal Mimi dan Momo sangat asri dan sejuk. Pohon-pohon hijau tumbuh rindang, bunga-bunga warna-warni bermekaran indah, dan udara terasa begitu segar. Mimi sangat senang menjaga kebersihan lingkungan agar taman selalu nyaman untuk bermain.',
+                narration: 'Halaman dua. Lingkungan yang Indah. Desa tempat tinggal Mimi dan Momo sangat asri dan sejuk. Pohon-pohon hijau tumbuh rindang, bunga-bunga warna-warni bermekaran indah, dan udara terasa begitu segar. Mimi sangat senang menjaga kebersihan lingkungan agar taman selalu nyaman untuk bermain.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-emerald-100">
+                        ${drawParkBackground(false)}
+                        <!-- Extra Butterfly -->
+                        <g transform="translate(275, 130)">
+                            <ellipse cx="-7" cy="0" rx="7" ry="10" fill="#f472b6" transform="rotate(-20 -7 0)"/>
+                            <ellipse cx="7" cy="0" rx="7" ry="10" fill="#f472b6" transform="rotate(20 7 0)"/>
+                            <rect x="-1.5" y="-8" width="3" height="16" rx="1.5" fill="#334155"/>
+                        </g>
+                        ${drawMimi({ x: 230, y: 210, scale: 1.05, expression: 'excited' })}
+                        ${drawMomo({ x: 375, y: 215, scale: 0.95, expression: 'happy' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 3,
+                title: '3. Kebiasaan Buruk Momo',
+                text: 'Sayangnya, Momo memiliki kebiasaan yang kurang baik. Setelah selesai menyantap bekal makanan dan minum jus, Momo membuang bungkus makanan sembarangan ke atas rumput. Mimi yang melihat perbuatan Momo merasa sangat sedih.',
+                narration: 'Halaman tiga. Kebiasaan Buruk Momo. Sayangnya, Momo memiliki kebiasaan yang kurang baik. Setelah selesai menyantap bekal makanan dan minum jus, Momo membuang bungkus makanan sembarangan ke atas rumput. Mimi yang melihat perbuatan Momo merasa sangat sedih.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-amber-100">
+                        ${drawParkBackground(false)}
+                        <!-- Thrown trash -->
+                        <g transform="translate(290, 275) rotate(25)">
+                            <rect x="-14" y="-8" width="28" height="16" rx="3" fill="#ef4444"/>
+                        </g>
+                        <g transform="translate(330, 285) rotate(-15)">
+                            <ellipse cx="0" cy="0" rx="13" ry="7" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                        </g>
+                        ${drawMimi({ x: 175, y: 210, scale: 1, expression: 'sad' })}
+                        ${drawMomo({ x: 380, y: 210, scale: 1, expression: 'careless' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 4,
+                title: '4. Nasihat Lembut Mimi',
+                text: 'Mimi mendekati Momo untuk mengingatkannya dengan lembut. "Momo, ayo buang sampah pada tempatnya. Lingkungan bersih membuat kita sehat dan nyaman," nasihat Mimi. Namun, Momo hanya tertawa kecil dan belum mau mendengarkan.',
+                narration: 'Halaman empat. Nasihat Lembut Mimi. Mimi mendekati Momo untuk mengingatkannya dengan lembut. Momo, ayo buang sampah pada tempatnya. Lingkungan bersih membuat kita sehat dan nyaman, nasihat Mimi. Namun, Momo hanya tertawa kecil dan belum mau mendengarkan.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-sky-100">
+                        ${drawParkBackground(false)}
+                        <!-- Speech bubble -->
+                        <g transform="translate(175, 105)">
+                            <rect x="-95" y="-28" width="190" height="44" rx="16" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5"/>
+                            <polygon points="15,16 30,28 35,16" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="0" y="-2" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="bold">"Buang sampah pada tempatnya!"</text>
+                        </g>
+                        ${drawMimi({ x: 215, y: 210, scale: 1, expression: 'talking' })}
+                        ${drawMomo({ x: 365, y: 210, scale: 1, expression: 'careless' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 5,
+                title: '5. Lingkungan Menjadi Kotor',
+                text: 'Hari demi hari berlalu, sampah plastik, kertas, dan bungkus makanan semakin menumpuk di taman. Taman yang dulunya indah kini menjadi kotor, berantakan, dan tidak nyaman lagi untuk tempat bermain.',
+                narration: 'Halaman lima. Lingkungan Menjadi Kotor. Hari demi hari berlalu, sampah plastik, kertas, dan bungkus makanan semakin menumpuk di taman. Taman yang dulunya indah kini menjadi kotor, berantakan, dan tidak nyaman lagi untuk tempat bermain.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-slate-200">
+                        ${drawParkBackground(true)}
+                        ${drawTrashItems()}
+                        ${drawMimi({ x: 185, y: 210, scale: 1, expression: 'sad' })}
+                        ${drawMomo({ x: 385, y: 210, scale: 1, expression: 'guilty' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 6,
+                title: '6. Momo Menyadari Kesalahannya',
+                text: 'Momo melihat taman yang kotor dan merasa sangat bersalah. Dengan wajah menyesal, Momo berkata, "Maafkan aku, Mimi. Aku tidak akan membuang sampah sembarangan lagi. Aku ingin taman kita bersih kembali."',
+                narration: 'Halaman enam. Momo Menyadari Kesalahannya. Momo melihat taman yang kotor dan merasa sangat bersalah. Dengan wajah menyesal, Momo berkata, Maafkan aku, Mimi. Aku tidak akan membuang sampah sembarangan lagi. Aku ingin taman kita bersih kembali.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-amber-100">
+                        ${drawParkBackground(true)}
+                        ${drawTrashItems()}
+                        <g transform="translate(365, 105)">
+                            <rect x="-95" y="-28" width="190" height="44" rx="16" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5"/>
+                            <polygon points="-25,16 -35,28 -10,16" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+                            <text x="0" y="-2" text-anchor="middle" fill="#b45309" font-size="12" font-weight="bold">"Maafkan aku, Mimi..."</text>
+                        </g>
+                        ${drawMimi({ x: 205, y: 210, scale: 1, expression: 'happy' })}
+                        ${drawMomo({ x: 355, y: 210, scale: 1, expression: 'guilty' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 7,
+                title: '7. Ayo Bersihkan Bersama!',
+                text: 'Mimi tersenyum senang memaafkan Momo. Mereka segera mengambil sapu dan kantong sampah. Mimi dan Momo bekerja sama memungut semua sampah yang berserakan di halaman dan taman dengan penuh semangat.',
+                narration: 'Halaman tujuh. Ayo Bersihkan Bersama! Mimi tersenyum senang memaafkan Momo. Mereka segera mengambil sapu dan kantong sampah. Mimi dan Momo bekerja sama memungut semua sampah yang berserakan di halaman dan taman dengan penuh semangat.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-teal-100">
+                        ${drawParkBackground(false)}
+                        <!-- Few remaining trash items being cleaned -->
+                        <g transform="translate(275, 285)">
+                            <polygon points="-10,-6 4,-12 12,-2 6,10 -8,8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+                        </g>
+                        ${drawMimi({ x: 195, y: 210, scale: 1, expression: 'excited', item: 'broom' })}
+                        ${drawMomo({ x: 365, y: 210, scale: 1, expression: 'excited', item: 'bag' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 8,
+                title: '8. Membuang dan Memilah Sampah',
+                text: 'Mimi mengajari Momo cara memilah sampah sesuai jenisnya. Tong hijau untuk sampah organik seperti sisa makanan, tong kuning untuk sampah anorganik seperti plastik, dan tong biru untuk sampah kertas.',
+                narration: 'Halaman delapan. Membuang dan Memilah Sampah. Mimi mengajari Momo cara memilah sampah sesuai jenisnya. Tong hijau untuk sampah organik seperti sisa makanan, tong kuning untuk sampah anorganik seperti plastik, dan tong biru untuk sampah kertas.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-blue-100">
+                        ${drawParkBackground(false)}
+                        ${drawSortingBins()}
+                        ${drawMimi({ x: 385, y: 210, scale: 0.95, expression: 'talking' })}
+                        ${drawMomo({ x: 465, y: 210, scale: 0.95, expression: 'happy', item: 'bottle' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'story',
+                pageNum: 9,
+                title: '9. Lingkungan Kembali Bersih',
+                text: 'Berkat kerja sama Mimi dan Momo, taman kembali bersih, rapi, dan indah! Bunga-bunga bermekaran cantik dan udara terasa segar kembali. Mimi dan Momo melompat gembira merayakan keberhasilan mereka.',
+                narration: 'Halaman sembilan. Lingkungan Kembali Bersih. Berkat kerja sama Mimi dan Momo, taman kembali bersih, rapi, dan indah! Bunga-bunga bermekaran cantik dan udara terasa segar kembali. Mimi dan Momo melompat gembira merayakan keberhasilan mereka.',
+                svg: `
+                    <svg viewBox="0 0 560 320" class="w-full h-auto rounded-3xl shadow-md border-4 border-emerald-200">
+                        ${drawParkBackground(false)}
+                        <!-- Sparkles -->
+                        <text x="140" y="130" font-size="24">✨</text>
+                        <text x="400" y="125" font-size="24">✨</text>
+                        <text x="275" y="100" font-size="22">🌟</text>
+                        ${drawMimi({ x: 215, y: 200, scale: 1.05, expression: 'excited' })}
+                        ${drawMomo({ x: 345, y: 200, scale: 1.05, expression: 'excited' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'moral',
+                pageNum: 10,
+                title: '10. Pesan Moral Sahabat Lingkungan',
+                morals: [
+                    'Buanglah sampah pada tempatnya.',
+                    'Jagalah kebersihan rumah dan sekolah.',
+                    'Lakukan kerja bakti bersama teman.',
+                    'Jangan merusak tanaman di sekitar kita.',
+                    'Jadilah anak yang peduli lingkungan.'
+                ],
+                motto: 'LINGKUNGAN BERSIH, HIDUP SEHAT, HATI PUN SENANG!',
+                narration: 'Halaman sepuluh. Pesan Moral. Satu, buanglah sampah pada tempatnya. Dua, jagalah kebersihan rumah dan sekolah. Tiga, lakukan kerja bakti bersama teman. Empat, jangan merusak tanaman di sekitar kita. Lima, jadilah anak yang peduli lingkungan. Lingkungan bersih, hidup sehat, hati pun senang!',
+                svg: `
+                    <svg viewBox="0 0 560 220" class="w-full h-auto rounded-3xl shadow-md border-4 border-amber-200">
+                        ${drawParkBackground(false)}
+                        ${drawMimi({ x: 215, y: 120, scale: 0.85, expression: 'excited' })}
+                        ${drawMomo({ x: 345, y: 120, scale: 0.85, expression: 'excited' })}
+                    </svg>
+                `
+            },
+            {
+                type: 'activity',
+                title: 'Aktivitas & Kuis Pintar',
+                narration: 'Ayo uji pemahamanmu! Jawablah pertanyaan diskusi dan kuis pilihan ganda berikut ini dengan teliti.',
+                comprehensionQuestions: [
+                    'Siapa nama kedua tokoh kucing dalam cerita ini?',
+                    'Apa kebiasaan buruk Momo pada awal cerita?',
+                    'Mengapa kita tidak boleh membuang sampah sembarangan?',
+                    'Apa yang dilakukan Mimi dan Momo untuk membersihkan taman?',
+                    'Bagaimana cara kita menjaga kebersihan di sekolah?'
+                ],
+                quiz: [
+                    {
+                        q: '1. Siapa nama kucing hitam yang awalnya suka membuang sampah sembarangan?',
+                        options: ['Mimi', 'Momo', 'Miko'],
+                        answer: 1
+                    },
+                    {
+                        q: '2. Tong sampah warna apa yang digunakan untuk sampah plastik / anorganik?',
+                        options: ['Hijau', 'Kuning', 'Biru'],
+                        answer: 1
+                    },
+                    {
+                        q: '3. Apa yang terjadi pada taman ketika sampah dibiarkan menumpuk?',
+                        options: ['Menjadi makin indah', 'Menjadi kotor dan tidak nyaman', 'Menjadi tempat bermain'],
+                        answer: 1
+                    },
+                    {
+                        q: '4. Apa yang dilakukan Mimi dan Momo setelah melihat taman menjadi kotor?',
+                        options: ['Bekerja sama membersihkannya', 'Membiarkannya saja', 'Pergi meninggalkan taman'],
+                        answer: 0
+                    },
+                    {
+                        q: '5. Tong sampah warna biru digunakan khusus untuk sampah jenis apa?',
+                        options: ['Sisa makanan', 'Botol plastik', 'Kertas'],
+                        answer: 2
+                    }
+                ]
+            },
+            {
+                type: 'closing',
+                title: 'Halaman Penutup',
+                message: 'Terima kasih sudah membaca cerita Mimi dan Momo. Ingatlah, kebersihan adalah tanggung jawab kita bersama.',
+                developer: 'Tuti Alawiyah, S.Pd.',
+                school: 'SDN 1 Bulok',
+                narration: 'Terima kasih sudah membaca cerita Mimi dan Momo. Ingatlah, kebersihan adalah tanggung jawab kita bersama. Dikembangkan oleh Tuti Alawiyah, S.Pd., SDN 1 Bulok.',
+                svg: `
+                    <svg viewBox="0 0 560 280" class="w-full h-auto rounded-3xl shadow-md border-4 border-emerald-200">
+                        ${drawParkBackground(false)}
+                        ${drawMimi({ x: 215, y: 175, scale: 1, expression: 'excited' })}
+                        ${drawMomo({ x: 345, y: 175, scale: 1, expression: 'excited' })}
+                    </svg>
+                `
+            }
+        ];
+
+        // ==========================================
+        // 3. STATE MANAGEMENT & RENDERING
+        // ==========================================
+        let currentPage = 0;
+        let userAnswers = {}; // Store quiz answers { qIndex: optionIndex }
+        let quizSubmitted = false;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2600);
+        }
+
+        function renderPage() {
+            stopNarration(); // Stop any ongoing speech when switching page
+            const page = storyPages[currentPage];
+            const container = document.getElementById('pageContent');
+            const indicator = document.getElementById('pageIndicator');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const nextBtnText = document.getElementById('nextBtnText');
+
+            // Update Navigation Buttons
+            btnPrev.disabled = currentPage === 0;
+            if (currentPage === storyPages.length - 1) {
+                btnNext.disabled = true;
+                nextBtnText.textContent = 'Selesai';
+            } else {
+                btnNext.disabled = false;
+                nextBtnText.textContent = currentPage === 0 ? 'Mulai Baca' : 'Berikutnya';
+            }
+
+            // Update Indicator
+            if (page.type === 'cover') indicator.textContent = 'Sampul Depan';
+            else if (page.type === 'story' || page.type === 'moral') indicator.textContent = `Halaman ${page.pageNum} / 10`;
+            else if (page.type === 'activity') indicator.textContent = 'Aktivitas & Kuis';
+            else indicator.textContent = 'Penutup';
+
+            // Update Dots
+            renderDots();
+
+            // Re-trigger animation
+            container.classList.remove('page-enter');
+            void container.offsetWidth;
+            container.classList.add('page-enter');
+
+            // Render Content based on page type
+            if (page.type === 'cover') {
+                container.innerHTML = `
+                    <div class="w-full max-w-2xl text-center space-y-4">
+                        <span class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1.5 rounded-full text-xs sm:text-sm tracking-wide uppercase">
+                            📚 Storybook Digital Pendidikan Karakter SD
+                        </span>
+                        <h1 class="text-2xl sm:text-4xl font-bold text-sky-900 leading-tight">
+                            ${page.title}
+                        </h1>
+                        <div class="my-4">
+                            ${page.svg}
+                        </div>
+                        <div class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-4 inline-block">
+                            <p class="text-sm sm:text-base font-bold text-slate-700">Pengembang: <span class="text-sky-700">${page.developer}</span></p>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-500">${page.school}</p>
+                        </div>
+                    </div>
+                `;
+            } else if (page.type === 'story') {
+                container.innerHTML = `
+                    <div class="w-full max-w-2xl flex flex-col items-center space-y-4">
+                        <h2 class="text-xl sm:text-3xl font-bold text-sky-900 text-center">
+                            ${page.title}
+                        </h2>
+                        <div class="w-full">
+                            ${page.svg}
+                        </div>
+                        <div class="w-full bg-amber-50/90 border-2 border-amber-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <p class="text-base sm:text-xl leading-relaxed font-semibold text-slate-800 text-justify sm:text-left">
+                                ${page.text}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (page.type === 'moral') {
+                const moralList = page.morals.map((m, idx) => `
+                    <li class="flex items-start gap-3 bg-white p-3 rounded-2xl shadow-sm border border-emerald-100">
+                        <span class="bg-emerald-500 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">${idx + 1}</span>
+                        <span class="text-slate-800 font-bold text-sm sm:text-base">${m}</span>
+                    </li>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="w-full max-w-2xl flex flex-col items-center space-y-4">
+                        <h2 class="text-xl sm:text-3xl font-bold text-emerald-800 text-center">
+                            ${page.title}
+                        </h2>
+                        <div class="w-full">
+                            ${page.svg}
+                        </div>
+                        <ul class="w-full space-y-2">
+                            ${moralList}
+                        </ul>
+                        <div class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-center p-4 rounded-2xl shadow-md">
+                            <p class="font-title text-base sm:text-xl font-bold tracking-wide">
+                                "${page.motto}"
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (page.type === 'activity') {
+                const compHtml = page.comprehensionQuestions.map((q, i) => `
+                    <li class="flex items-start gap-2.5 text-sm sm:text-base font-semibold text-slate-700">
+                        <span class="text-sky-600 font-extrabold">${i + 1}.</span>
+                        <span>${q}</span>
+                    </li>
+                `).join('');
+
+                const quizHtml = page.quiz.map((item, qIdx) => {
+                    const optionsHtml = item.options.map((opt, oIdx) => {
+                        const isSelected = userAnswers[qIdx] === oIdx;
+                        let btnStyle = 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-700';
+                        if (quizSubmitted) {
+                            if (oIdx === item.answer) {
+                                btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-extrabold';
+                            } else if (isSelected && oIdx !== item.answer) {
+                                btnStyle = 'bg-rose-100 border-rose-500 text-rose-900';
+                            }
+                        } else if (isSelected) {
+                            btnStyle = 'bg-sky-100 border-sky-500 text-sky-900 font-bold';
+                        }
+
+                        return `
+                            <button onclick="selectAnswer(${qIdx}, ${oIdx})" class="w-full text-left px-4 py-2.5 rounded-xl border-2 transition text-sm sm:text-base flex items-center justify-between ${btnStyle}">
+                                <span>${String.fromCharCode(65 + oIdx)}. ${opt}</span>
+                                ${quizSubmitted && oIdx === item.answer ? '<span>✅</span>' : ''}
+                                ${quizSubmitted && isSelected && oIdx !== item.answer ? '<span>❌</span>' : ''}
+                            </button>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+                            <p class="font-bold text-slate-800 text-sm sm:text-base">${item.q}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Calculate score if submitted
+                let scoreBanner = '';
+                if (quizSubmitted) {
+                    let correct = 0;
+                    page.quiz.forEach((item, idx) => {
+                        if (userAnswers[idx] === item.answer) correct++;
+                    });
+                    const score = correct * 20;
+                    scoreBanner = `
+                        <div class="bg-amber-100 border-2 border-amber-400 text-amber-900 p-4 rounded-2xl text-center space-y-1">
+                            <p class="text-lg sm:text-xl font-extrabold">Nilai Kamu: ${score} / 100 🎉</p>
+                            <p class="text-sm font-semibold">Kamu menjawab ${correct} dari 5 soal dengan benar!</p>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = `
+                    <div class="w-full max-w-3xl space-y-6">
+                        <div class="text-center">
+                            <h2 class="text-2xl sm:text-3xl font-bold text-sky-900">🎯 ${page.title}</h2>
+                            <p class="text-sm sm:text-base text-slate-600 font-semibold mt-1">Ayo diskusikan bersama guru dan kerjakan kuis di bawah ini!</p>
+                        </div>
+
+                        <!-- Comprehension Questions -->
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 space-y-3">
+                            <h3 class="text-lg font-bold text-sky-900 flex items-center gap-2">
+                                <span>💬</span> Pertanyaan Pemahaman (Diskusi Kelas)
+                            </h3>
+                            <ul class="space-y-2">
+                                ${compHtml}
+                            </ul>
+                        </div>
+
+                        <!-- Multiple Choice Quiz -->
+                        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-5 space-y-4">
+                            <h3 class="text-lg font-bold text-amber-900 flex items-center gap-2">
+                                <span>📝</span> Kuis Pilihan Ganda
+                            </h3>
+                            ${scoreBanner}
+                            <div class="space-y-3">
+                                ${quizHtml}
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                <button onclick="checkQuiz()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-2xl shadow-md transition active:scale-95">
+                                    Periksa Jawaban
+                                </button>
+                                <button onclick="resetQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-2xl transition active:scale-95">
+                                    Ulangi Kuis
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Call to Action Banner -->
+                        <div class="bg-gradient-to-r from-sky-500 to-indigo-500 text-white p-5 rounded-3xl text-center shadow-md space-y-3">
+                            <p class="font-title text-lg sm:text-2xl font-bold">
+                                "Ayo, mulai hari ini kita jaga kebersihan lingkungan!"
+                            </p>
+                            <button onclick="nextPage()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-6 py-2.5 rounded-2xl shadow transition active:scale-95">
+                                Selesai Membaca ➡️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (page.type === 'closing') {
+                container.innerHTML = `
+                    <div class="w-full max-w-2xl text-center space-y-5 py-2">
+                        <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold px-4 py-1.5 rounded-full text-sm">
+                            🌟 Tamat 🌟
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-emerald-800">
+                            Terima Kasih!
+                        </h2>
+                        <div class="w-full">
+                            ${page.svg}
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 space-y-3">
+                            <p class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                                "${page.message}"
+                            </p>
+                            <hr class="border-emerald-200">
+                            <div class="pt-1">
+                                <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Dikembangkan Oleh:</p>
+                                <p class="text-lg font-extrabold text-emerald-800">${page.developer}</p>
+                                <p class="text-sm font-bold text-slate-600">${page.school}</p>
+                            </div>
+                        </div>
+                        <button onclick="goToPage(0)" class="bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-6 py-3 rounded-2xl shadow-md transition active:scale-95">
+                            🔄 Baca Ulang dari Awal
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderDots() {
+            const dotsContainer = document.getElementById('progressDots');
+            dotsContainer.innerHTML = storyPages.map((_, idx) => {
+                const active = idx === currentPage ? 'w-6 bg-amber-500' : 'w-2.5 bg-slate-300 hover:bg-sky-400';
+                return `<button onclick="goToPage(${idx})" class="h-2.5 rounded-full transition-all duration-300 ${active}" title="Ke bagian ${idx + 1}"></button>`;
+            }).join('');
+        }
+
+        function nextPage() {
+            if (currentPage < storyPages.length - 1) {
+                playClickSound();
+                currentPage++;
+                renderPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                playClickSound();
+                currentPage--;
+                renderPage();
+            }
+        }
+
+        function goToPage(idx) {
+            playClickSound();
+            currentPage = idx;
+            renderPage();
+        }
+
+        // Quiz Logic
+        function selectAnswer(qIdx, oIdx) {
+            if (quizSubmitted) return;
+            playClickSound();
+            userAnswers[qIdx] = oIdx;
+            renderPage();
+        }
+
+        function checkQuiz() {
+            const totalQ = storyPages[11].quiz.length;
+            if (Object.keys(userAnswers).length < totalQ) {
+                showToast('Ayo jawab semua 5 soal terlebih dahulu ya! 😊');
+                return;
+            }
+            quizSubmitted = true;
+            playSuccessSound();
+            renderPage();
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            quizSubmitted = false;
+            renderPage();
+        }
+
+        // ==========================================
+        // 4. INDONESIAN VOICE NARRATION (Web Speech API)
+        // ==========================================
+        let isSpeaking = false;
+        let isPaused = false;
+
+        function updateNarrationUI() {
+            const icon = document.getElementById('narrationIcon');
+            const label = document.getElementById('narrationLabel');
+            if (isSpeaking && !isPaused) {
+                icon.textContent = '⏸️';
+                label.textContent = 'Jeda';
+            } else if (isPaused) {
+                icon.textContent = '▶️';
+                label.textContent = 'Lanjut';
+            } else {
+                icon.textContent = '🔊';
+                label.textContent = 'Baca Cerita';
+            }
+        }
+
+        function toggleNarration() {
+            if (!('speechSynthesis' in window)) {
+                showToast('Maaf, browser ini tidak mendukung fitur suara narasi.');
+                return;
+            }
+
+            if (isSpeaking && !isPaused) {
+                window.speechSynthesis.pause();
+                isPaused = true;
+                updateNarrationUI();
+                return;
+            }
+
+            if (isPaused) {
+                window.speechSynthesis.resume();
+                isPaused = false;
+                updateNarrationUI();
+                return;
+            }
+
+            startNarration();
+        }
+
+        function startNarration() {
+            window.speechSynthesis.cancel();
+            const textToRead = storyPages[currentPage].narration;
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.92; // Gentle pace for elementary students
+            utterance.pitch = 1.15; // Warm friendly tone
+
+            // Try to select an Indonesian female voice if available
+            const voices = window.speechSynthesis.getVoices();
+            const idVoice = voices.find(v => v.lang.includes('id') && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('gadis') || v.name.toLowerCase().includes('damayanti')))
+                         || voices.find(v => v.lang.includes('id'));
+            if (idVoice) utterance.voice = idVoice;
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                isPaused = false;
+                updateNarrationUI();
+            };
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                isPaused = false;
+                updateNarrationUI();
+            };
+
+            utterance.onerror = () => {
+                isSpeaking = false;
+                isPaused = false;
+                updateNarrationUI();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function replayNarration() {
+            stopNarration();
+            startNarration();
+        }
+
+        function stopNarration() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            isPaused = false;
+            updateNarrationUI();
+        }
+
+        // Ensure voices load properly in Chrome/Edge
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        // ==========================================
+        // 5. CHEERFUL BACKGROUND MUSIC (Tone.js)
+        // ==========================================
+        let isMusicPlaying = false;
+        let bgLoop = null;
+        let synth = null;
+
+        async function toggleMusic() {
+            try {
+                await Tone.start();
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 0.8 },
+                        volume: -18 // Soft volume so it never disturbs narration
+                    }).toDestination();
+
+                    const melody = [
+                        'C4', 'E4', 'G4', 'E4',
+                        'F4', 'A4', 'G4', 'E4',
+                        'D4', 'F4', 'E4', 'C4',
+                        'D4', 'G4', 'C4', null
+                    ];
+                    let step = 0;
+
+                    bgLoop = new Tone.Loop((time) => {
+                        const note = melody[step % melody.length];
+                        if (note) {
+                            synth.triggerAttackRelease(note, '8n', time);
+                        }
+                        step++;
+                    }, '4n');
+                }
+
+                if (!isMusicPlaying) {
+                    Tone.Transport.bpm.value = 110;
+                    Tone.Transport.start();
+                    bgLoop.start(0);
+                    isMusicPlaying = true;
+                    document.getElementById('musicIcon').textContent = '🎵';
+                    showToast('Musik latar ceria dinyalakan 🎶');
+                } else {
+                    bgLoop.stop();
+                    Tone.Transport.stop();
+                    isMusicPlaying = false;
+                    document.getElementById('musicIcon').textContent = '🔇';
+                    showToast('Musik latar dimatikan');
+                }
+            } catch (e) {
+                console.warn('Audio context error:', e);
+            }
+        }
+
+        function playClickSound() {
+            if (typeof Tone !== 'undefined' && Tone.context.state === 'running') {
+                const clickSynth = new Tone.MembraneSynth({ volume: -16 }).toDestination();
+                clickSynth.triggerAttackRelease('C5', '32n');
+            }
+        }
+
+        function playSuccessSound() {
+            if (typeof Tone !== 'undefined') {
+                Tone.start();
+                const winSynth = new Tone.PolySynth(Tone.Synth, { volume: -10 }).toDestination();
+                const now = Tone.now();
+                winSynth.triggerAttackRelease('C5', '16n', now);
+                winSynth.triggerAttackRelease('E5', '16n', now + 0.1);
+                winSynth.triggerAttackRelease('G5', '8n', now + 0.2);
+            }
+        }
+
+        // Keyboard Arrow Support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        // Initial Render
+        window.onload = () => {
+            renderPage();
+        };
+    </script>
+</body>
+</html>
